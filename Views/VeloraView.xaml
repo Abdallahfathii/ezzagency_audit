@@ -1,0 +1,284 @@
+<UserControl x:Class="EzzAgencyPOS.Views.VeloraView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:VeloraViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Background Image Layer -->
+        <Image Source="{Binding BackgroundPath}" Stretch="UniformToFill" Opacity="0.15"
+               Visibility="{Binding HasBackground, Converter={StaticResource BoolToVisibilityConverter}}"
+               Grid.RowSpan="2"/>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0" CornerRadius="4"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Image Source="{Binding LogoPath}" Stretch="Uniform" Width="36" Height="36"/>
+                </Border>
+                <TextBlock Grid.Column="1" Text="VELORA" FontSize="28" FontWeight="Bold"
+                           Foreground="{Binding AccentColor, Converter={StaticResource HexToBrushConverter}}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Grid.Column="2" Text="قسم الستائر" FontSize="16"
+                           Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <Button Grid.Column="3" Content="تغيير الشعار" Style="{StaticResource OutlinedButton}"
+                        Command="{Binding ChangeLogoCommand}" Margin="10,0,0,0"/>
+                 <!-- Smart Search Box -->
+                 <Border Grid.Column="4" Width="220" Height="34" HorizontalAlignment="Right"
+                         CornerRadius="8" BorderThickness="1.5"
+                         BorderBrush="{StaticResource BorderBrush}"
+                         SnapsToDevicePixels="True">
+                     <Border.Style>
+                         <Style TargetType="Border">
+                             <Style.Triggers>
+                                 <DataTrigger Binding="{Binding IsFocused, ElementName=VeloraSearchBox}" Value="True">
+                                     <Setter Property="BorderBrush" Value="#FF7A1A"/>
+                                 </DataTrigger>
+                             </Style.Triggers>
+                         </Style>
+                     </Border.Style>
+                     <Grid>
+                         <Grid.ColumnDefinitions>
+                             <ColumnDefinition Width="*"/>
+                             <ColumnDefinition Width="30"/>
+                         </Grid.ColumnDefinitions>
+                         <TextBox x:Name="VeloraSearchBox" Grid.Column="0"
+                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                  BorderThickness="0" Background="Transparent"
+                                  VerticalAlignment="Center" Padding="8,0,0,0"
+                                  FontSize="13" Foreground="Black"
+                                  ToolTip="بحث: اسم العميل، رقم الفاتورة، اسم المنتج"/>
+                         <TextBlock Grid.Column="1" Text="🔍" FontSize="14"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Opacity="0.4"/>
+                     </Grid>
+                 </Border>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="5" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Date Filter Bar -->
+                <Border Grid.Row="0" Padding="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                        Background="{Binding LightColor, Converter={StaticResource HexToBrushConverter}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="تصفية حسب التاريخ:" FontSize="14" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{Binding AccentColor, Converter={StaticResource HexToBrushConverter}}"/>
+
+                        <Border Grid.Column="1" Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1" Padding="5,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="من:" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <DatePicker Grid.Column="1" SelectedDate="{Binding FromDate}" FontSize="13"
+                                            BorderThickness="0" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="3" Background="White" CornerRadius="6" BorderBrush="#CCCCCC" BorderThickness="1" Padding="5,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="إلى:" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <DatePicker Grid.Column="1" SelectedDate="{Binding ToDate}" FontSize="13"
+                                            BorderThickness="0" Background="Transparent"/>
+                            </Grid>
+                        </Border>
+
+                        <Button Grid.Column="4" Content="بحث" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding SearchByDateCommand}" Margin="10,0,0,0"/>
+                        <Button Grid.Column="5" Content="إعادة تعيين" Style="{StaticResource CancelButtonStyle}"
+                                Command="{Binding ResetFilterCommand}" Margin="8,0,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Summary Bar -->
+                <Border Grid.Row="1" Padding="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{Binding AccentColor, Converter={StaticResource HexToBrushConverter}}" CornerRadius="6" Padding="12,6">
+                            <TextBlock Text="{Binding InvoiceCount, StringFormat='عدد الفواتير: {0}'}"
+                                       Foreground="White" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                        <Border Grid.Column="1" Background="#4CAF50" CornerRadius="6" Padding="12,6" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding FilteredTotal, StringFormat='إجمالي المبيعات: {0:N2} ج.م'}"
+                                       Foreground="White" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                        <Border Grid.Column="2" Background="#2196F3" CornerRadius="6" Padding="12,6" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding FilteredPaid, StringFormat='المحصل: {0:N2} ج.م'}"
+                                       Foreground="White" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                        <Border Grid.Column="3" Background="#FF9800" CornerRadius="6" Padding="12,6" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding FilteredRemaining, StringFormat='المتبقي: {0:N2} ج.م'}"
+                                       Foreground="White" FontWeight="Bold" FontSize="13"/>
+                        </Border>
+                        <Border Grid.Column="4" Background="#20432C" CornerRadius="6" Padding="12,6" Margin="10,0,0,0">
+                            <TextBlock Foreground="White" FontWeight="Bold" FontSize="13">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="إجمالي الأمتار: {0:N2} م²">
+                                        <Binding Path="TotalSquareMeters"/>
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </Border>
+                        <Border Grid.Column="5" Background="White" CornerRadius="6" Padding="12,6" Margin="10,0,0,0"
+                                BorderBrush="#20432C" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="رأس مال القسم:" FontSize="12" FontWeight="Bold" Foreground="#20432C" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding CapitalDisplay, StringFormat=N0}" FontSize="14" FontWeight="Bold" Foreground="#20432C" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                <Button Content="+" Background="#20432C" Foreground="White" BorderThickness="0" Cursor="Hand"
+                                        Padding="6,1" MinWidth="28" Height="24" FontSize="12" Margin="8,0,0,0"
+                                        Command="{Binding OpenCapitalAddCommand}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- DataGrid -->
+                <Grid Grid.Row="2">
+                    <DataGrid ItemsSource="{Binding FilteredInvoices}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectedItem="{Binding SelectedInvoice}"
+                              MouseDoubleClick="DataGrid_MouseDoubleClick"
+                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#CCCCCC">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="120"/>
+                            <DataGridTextColumn Header="العميل" Binding="{Binding Client.Name}" Width="*"/>
+                            <DataGridTextColumn Header="المنتجات" Binding="{Binding ProductsSummary}" Width="2*"/>
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding Total, StringFormat=N2}" Width="120"/>
+                            <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N2}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#4CAF50"/>
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=N2}" Width="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RemainingAmount, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="True">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RemainingAmount, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="False">
+                                                <Setter Property="Foreground" Value="#4CAF50"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="التاريخ" Binding="{Binding CreatedAt, StringFormat=yyyy/MM/dd HH:mm}" Width="140"/>
+                            <DataGridTemplateColumn Header="إجراءات" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="عرض" Style="{StaticResource EditButtonStyle}" Padding="8,2" FontSize="11"
+                                                    Command="{Binding DataContext.ViewDetailsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" ToolTip="عرض التفاصيل" Margin="2"/>
+                                            <Button Content="PDF" Style="{StaticResource VeloraButton}" Padding="8,2" FontSize="11"
+                                                    Command="{Binding DataContext.ExportPdfCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" ToolTip="تصدير PDF" Margin="2"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- No Results Message -->
+                    <Border Background="#FFF8E1" CornerRadius="8" Padding="20" Margin="10"
+                            BorderBrush="#FF7A1A" BorderThickness="1"
+                            Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="لا توجد نتائج مطابقة لبحثك" FontSize="16" FontWeight="Bold"
+                                       Foreground="#FF7A1A" HorizontalAlignment="Center"/>
+                            <TextBlock Text="حاول بكلمات مختلفة أو تحقق من التهجئة" FontSize="13"
+                                       Foreground="#999" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Capital Add Dialog -->
+        <Border Grid.RowSpan="2" Background="#88000000"
+                Visibility="{Binding IsCapitalAddOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="إضافة رأس مال VELORA" FontSize="20" FontWeight="Bold"
+                               Foreground="#20432C" HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                    <TextBlock Text="المبلغ:" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding CapitalAmount, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource TextBoxStyle}" Margin="0,0,0,20"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="إضافة" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ConfirmCapitalAddCommand}" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource CancelButtonStyle}"
+                                Command="{Binding CancelCapitalAddCommand}" Margin="5,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="2" Style="{StaticResource LoadingOverlayStyle}"
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock Text="جاري التحميل..." FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

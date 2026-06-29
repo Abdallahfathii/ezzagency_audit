@@ -1,0 +1,142 @@
+<Window x:Class="EzzAgencyPOS.Views.AddObligationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:helpers="clr-namespace:EzzAgencyPOS.Helpers"
+        Title="إضافة التزام شهري"
+        Width="530" 
+        Height="430"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FlowDirection="RightToLeft">
+    
+    <Border Background="White" 
+            CornerRadius="12"
+            BorderBrush="#E1662A"
+            BorderThickness="2">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" 
+                            Opacity="0.3" 
+                            BlurRadius="15" 
+                            ShadowDepth="3"/>
+        </Border.Effect>
+        
+        <Grid Margin="35">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" 
+                       Text="إضافة التزام شهري" 
+                       FontSize="26" 
+                       FontWeight="Bold"
+                       Foreground="#E1662A"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,30"/>
+
+            <StackPanel Grid.Row="1" Margin="0,0,0,20">
+                <TextBlock Text="وصف الالتزام:" 
+                           FontSize="14" 
+                           FontWeight="Bold"
+                           Foreground="#0F2F57"
+                           Margin="0,0,0,8"/>
+                <TextBox x:Name="DescriptionTextBox"
+                         Height="42"
+                         FontSize="16"
+                         Padding="10,5"
+                         Background="White"
+                         Foreground="Black"
+                         CaretBrush="#FF7A1A"
+                         BorderBrush="#0F2F57"
+                         BorderThickness="1"
+                         TextWrapping="Wrap"
+                         VerticalContentAlignment="Center">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                        Margin="{TemplateBinding Padding}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsFocused" Value="True">
+                                    <Setter Property="BorderBrush" Value="#FF7A1A"/>
+                                    <Setter Property="BorderThickness" Value="2"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Margin="0,0,0,25">
+                <TextBlock Text="المبلغ:" 
+                           FontSize="14" 
+                           FontWeight="Bold"
+                           Foreground="#0F2F57"
+                           Margin="0,0,0,8"/>
+                <TextBox x:Name="AmountTextBox"
+                         Height="42"
+                         FontSize="16"
+                         FontWeight="Medium"
+                         Padding="10,5"
+                         Background="White"
+                         Foreground="Black"
+                         CaretBrush="#FF7A1A"
+                         BorderBrush="#0F2F57"
+                         BorderThickness="1"
+                         VerticalContentAlignment="Center"
+                         helpers:TextBoxBehavior.SelectAllOnFocus="True">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="8">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                        Margin="{TemplateBinding Padding}"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsFocused" Value="True">
+                                    <Setter Property="BorderBrush" Value="#FF7A1A"/>
+                                    <Setter Property="BorderThickness" Value="2"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+            </StackPanel>
+
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Content="حفظ" Style="{StaticResource PrimaryButton}"
+                        Click="Save_Click" Margin="0,0,5,0"/>
+                <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource CancelButtonStyle}"
+                        Click="Cancel_Click" Margin="5,0,0,0"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

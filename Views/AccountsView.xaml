@@ -1,0 +1,242 @@
+<UserControl x:Class="EzzAgencyPOS.Views.AccountsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:AccountsViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Summary Cards -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Total Sales -->
+                <Border Grid.Column="0" Background="#2196F3" CornerRadius="8" Padding="15" Margin="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Text="إجمالي المبيعات (المسحوبة)" Foreground="White" FontSize="13" Opacity="0.9"/>
+                        <TextBlock Text="{Binding TotalSales, StringFormat=N2}" Foreground="White" FontSize="24" FontWeight="Bold" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Costs -->
+                <Border Grid.Column="1" Background="#F44336" CornerRadius="8" Padding="15" Margin="5,0">
+                    <StackPanel>
+                        <TextBlock Text="إجمالي التكاليف" Foreground="White" FontSize="13" Opacity="0.9"/>
+                        <TextBlock Text="{Binding TotalCosts, StringFormat=N2}" Foreground="White" FontSize="24" FontWeight="Bold" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Net Profit -->
+                <Border Grid.Column="2" CornerRadius="8" Padding="15" Margin="10,0,0,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#4CAF50"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding TotalNetProfit, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="False">
+                                    <Setter Property="Background" Value="#F44336"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock Text="صافي الربح الإجمالي" Foreground="White" FontSize="13" Opacity="0.9"/>
+                        <TextBlock Text="{Binding TotalNetProfit, StringFormat=N2}" Foreground="White" FontSize="24" FontWeight="Bold" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Main Content: Left Panel + Invoice List -->
+        <Grid Grid.Row="1" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Panel: Supplier Input -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="15" Margin="0,0,5,0" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="بيانات التوريد" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,15"/>
+
+                    <TextBlock Text="اسم المورد" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding SupplierName, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource TextBoxStyle}"
+                             Margin="0,0,0,15"/>
+
+                    <TextBlock Text="سعر التوريد" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding SupplierCost, UpdateSourceTrigger=LostFocus, StringFormat=N2}"
+                             Margin="0,0,0,15">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource TextBoxStyle}">
+                                <Setter Property="InputScope" Value="Number"/>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+
+                    <Button Content="حفظ تكاليف التوريد"
+                            Style="{StaticResource PrimaryButton}"
+                            Command="{Binding UpdateSupplierCostsCommand}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,5,0,0"/>
+
+                    <!-- Operating Expense Button -->
+                    <Border Background="{StaticResource Primary100Brush}" CornerRadius="8" Padding="12" Margin="0,20,0,0">
+                        <StackPanel>
+                            <TextBlock Text="مصاريف تشغيلية" FontSize="13" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding AccountOperatingDescription, TargetNullValue='لا توجد مصاريف تشغيلية'}"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" Margin="0,0,0,10"/>
+                            <Button Content="إضافة مصاريف تشغيل"
+                                    Style="{StaticResource OutlinedButton}"
+                                    Command="{Binding OpenOperatingDialogCommand}"
+                                    HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Profit Display Card -->
+                    <Border CornerRadius="12" Padding="20" Margin="0,20,0,0">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#E8F5E9"/>
+                                <Setter Property="BorderBrush" Value="#4CAF50"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsProfitPositive}" Value="False">
+                                        <Setter Property="Background" Value="#FFEBEE"/>
+                                        <Setter Property="BorderBrush" Value="#F44336"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="صافي الربح" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Profit, StringFormat=N2}" FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,5,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#4CAF50"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsProfitPositive}" Value="False">
+                                                <Setter Property="Foreground" Value="#F44336"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding SelectedInvoice.InvoiceNumber, TargetNullValue='حدد فاتورة لحساب الربح'}"
+                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Main Section: Withdrawn Invoices List -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="0">
+                <DataGrid ItemsSource="{Binding WithdrawnInvoices}"
+                          AutoGenerateColumns="False"
+                          SelectedItem="{Binding SelectedInvoice}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الفاتورة"
+                                            Binding="{Binding InvoiceNumber}"
+                                            Width="120"/>
+                        <DataGridTextColumn Header="العميل"
+                                            Binding="{Binding Client.Name}"
+                                            Width="*"/>
+                        <DataGridTextColumn Header="إجمالي المبيعات"
+                                            Binding="{Binding Total, StringFormat=N2}"
+                                            Width="120"/>
+                        <DataGridTextColumn Header="سعر التوريد"
+                                            Binding="{Binding SupplierCost, StringFormat=N2}"
+                                            Width="100"/>
+                        <DataGridTextColumn Header="مصاريف تشغيل"
+                                            Binding="{Binding AccountOperatingCost, StringFormat=N2}"
+                                            Width="100"/>
+                        <DataGridTextColumn Header="صافي الربح"
+                                            Width="120">
+                            <DataGridTextColumn.Binding>
+                                <Binding Path="AccountProfit" StringFormat="N2"/>
+                            </DataGridTextColumn.Binding>
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AccountProfit, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="True">
+                                            <Setter Property="Foreground" Value="#4CAF50"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AccountProfit, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="False">
+                                            <Setter Property="Foreground" Value="#F44336"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="الحالة"
+                                            Binding="{Binding SupplierName, TargetNullValue='غير مكتمل'}"
+                                            Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="غير مكتمل">
+                                            <Setter Property="Foreground" Value="#FF9800"/>
+                                        </Trigger>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Foreground" Value="#FF9800"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <!-- Operating Expenses Dialog Overlay -->
+        <Border Grid.RowSpan="2" Background="#88000000"
+                Visibility="{Binding IsOperatingDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="إضافة مصاريف تشغيلية" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="الوصف" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding OperatingDescription, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource TextBoxStyle}"
+                             Margin="0,0,0,15"/>
+
+                    <TextBlock Text="المبلغ" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding OperatingAmountText, UpdateSourceTrigger=LostFocus}"
+                             Margin="0,0,0,20">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource TextBoxStyle}">
+                                <Setter Property="InputScope" Value="Number"/>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="حفظ" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding SaveOperatingExpenseCommand}" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource SecondaryButton}"
+                                Command="{Binding CancelOperatingDialogCommand}" Margin="5,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

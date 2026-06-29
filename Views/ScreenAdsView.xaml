@@ -1,0 +1,260 @@
+<UserControl x:Class="EzzAgencyPOS.Views.ScreenAdsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:ScreenAdsViewModel}">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="5">
+            <StackPanel>
+                <!-- Header -->
+                <Border Style="{StaticResource CardBorder}" Padding="15" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="إعلانات الشاشات" Style="{StaticResource PageHeaderStyle}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Content="+ عقد جديد" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding OpenAddDialogCommand}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Screen Ads Capital -->
+                <Border Margin="0,0,0,10" Padding="14,12"
+                        CornerRadius="8" Background="White"
+                        BorderBrush="#FF7A1A" BorderThickness="0,4,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="رأس مال إعلانات الشاشات" FontSize="12" FontWeight="Bold" Foreground="#FF7A1A" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="+" Width="26" Height="26" Padding="0"
+                                    FontSize="14" FontWeight="Bold"
+                                    Background="#FF7A1A" Foreground="White"
+                                    BorderThickness="0" Cursor="Hand"
+                                    Command="{Binding OpenScreenAdsCapitalAddCommand}"
+                                    ToolTip="إضافة رأس مال إعلانات الشاشات"/>
+                        </Grid>
+                        <TextBlock Text="{Binding ScreenAdsCapital, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#FF7A1A" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Summary Cards -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource StatCardStyle}" Margin="4" BorderBrush="#FF7A1A" BorderThickness="0,4,0,0">
+                        <StackPanel>
+                            <TextBlock Text="إجمالي العقود" FontSize="11" Foreground="#0F2F57" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding TotalContractsValue, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#FF7A1A"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource StatCardStyle}" Margin="4" BorderBrush="#4CAF50" BorderThickness="0,4,0,0">
+                        <StackPanel>
+                            <TextBlock Text="إجمالي المحصل" FontSize="11" Foreground="#0F2F57" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding TotalCollected, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#4CAF50"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource StatCardStyle}" Margin="4" BorderBrush="#D32F2F" BorderThickness="0,4,0,0">
+                        <StackPanel>
+                            <TextBlock Text="إجمالي المتبقي" FontSize="11" Foreground="#0F2F57" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding TotalOutstanding, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#D32F2F"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Contracts DataGrid -->
+                <Border Style="{StaticResource CardBorder}" Padding="15">
+                    <StackPanel>
+                        <TextBlock Text="سجل العقود" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,10"/>
+                        <DataGrid ItemsSource="{Binding Contracts}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserSortColumns="True" RowHeaderWidth="0"
+                                  BorderThickness="0" GridLinesVisibility="None"
+                                  FontSize="13">
+                            <DataGrid.Resources>
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Height" Value="45"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="AlternationIndex" Value="1">
+                                            <Setter Property="Background" Value="#F9FAFB"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الشركة" Width="*" MinWidth="150"
+                                                    Binding="{Binding CompanyName}"/>
+                                <DataGridTextColumn Header="المدة" Width="200"
+                                                    Binding="{Binding DurationDisplay}"/>
+                                <DataGridTextColumn Header="قيمة العقد" Width="120"
+                                                    Binding="{Binding ContractTotal, StringFormat=N2}"/>
+                                <DataGridTextColumn Header="المدفوع" Width="120"
+                                                    Binding="{Binding TotalPaid, StringFormat=N2}"/>
+                                <DataGridTextColumn Header="المتبقي" Width="120"
+                                                    Binding="{Binding RemainingBalance, StringFormat=N2}"/>
+                                <DataGridTemplateColumn Header="إجراءات" Width="200">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="PDF" Style="{StaticResource PrimaryButton}"
+                                                        Padding="8,2" FontSize="11" Margin="2"
+                                                        Command="{Binding DataContext.PrintContractCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="عرض" Style="{StaticResource EditButtonStyle}"
+                                                        Padding="8,2" FontSize="11" Margin="2"
+                                                        Command="{Binding DataContext.ViewDetailsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="+ دفعة" Style="{StaticResource SuccessButton}"
+                                                        Padding="8,2" FontSize="11" Margin="2"
+                                                        Command="{Binding DataContext.OpenRefundDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Add Contract Dialog -->
+        <Border Background="#88000000"
+                Visibility="{Binding IsAddDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="عقد إعلان شاشات جديد" FontSize="22" FontWeight="Bold"
+                               Foreground="#FF7A1A" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="اسم الإعلان:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewAdName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="اسم الشركة:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewCompanyName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="رقم الهاتف:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewPhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="البريد الإلكتروني:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewEmail, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                            <TextBlock Text="تاريخ البداية:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <DatePicker SelectedDate="{Binding NewStartDate}"
+                                        Margin="0,0,0,10"/>
+                            <TextBlock Text="تاريخ النهاية:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <DatePicker SelectedDate="{Binding NewEndDate}"
+                                        Margin="0,0,0,10"/>
+                            <TextBlock Text="قيمة العقد:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewContractTotal, UpdateSourceTrigger=LostFocus}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="الدفعة الأولى:" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding NewFirstPayment, UpdateSourceTrigger=LostFocus}"
+                                     Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="تاريخ الدفعة القادمة (اختياري):" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <DatePicker SelectedDate="{Binding NewNextPaymentDate}"
+                                Margin="0,0,0,15"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="حفظ العقد" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ConfirmAddCommand}" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource CancelButtonStyle}"
+                                Command="{Binding CancelAddCommand}" Margin="5,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Refund Dialog -->
+        <Border Background="#88000000"
+                Visibility="{Binding IsRefundDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="إضافة دفعة" FontSize="22" FontWeight="Bold"
+                               Foreground="#FF7A1A" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                    <TextBlock Text="{Binding SelectedContract.CompanyName, StringFormat='الشركة: {0}'}"
+                               FontSize="14" FontWeight="Bold" Foreground="#333"
+                               HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="المبلغ:" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding RefundAmount, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="التاريخ:" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding RefundDate}"
+                                Margin="0,0,0,10"/>
+
+                    <TextBlock Text="ملاحظات:" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding RefundNotes, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource TextBoxStyle}" Height="60"
+                             TextWrapping="Wrap" Margin="0,0,0,20"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="إضافة الدفعة" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ConfirmRefundCommand}" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource CancelButtonStyle}"
+                                Command="{Binding CancelRefundCommand}" Margin="5,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+        <!-- Screen Ads Capital Add Dialog -->
+        <Border Background="#88000000"
+                Visibility="{Binding IsScreenAdsCapitalAddOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25">
+                <StackPanel>
+                    <TextBlock Text="إضافة رأس مال إعلانات الشاشات" FontSize="22" FontWeight="Bold"
+                               Foreground="#FF7A1A" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                    <TextBlock Text="المبلغ:" FontSize="14" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding ScreenAdsCapitalAmount, UpdateSourceTrigger=LostFocus}"
+                             FontSize="18" Padding="10" Margin="0,0,0,15"
+                             BorderBrush="#E0E0E0" BorderThickness="2"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="إضافة" Style="{StaticResource PrimaryButton}"
+                                Background="#FF7A1A" Foreground="White" BorderThickness="0"
+                                Command="{Binding ConfirmScreenAdsCapitalAddCommand}" Margin="0,0,5,0"/>
+                        <Button Grid.Column="1" Content="إلغاء" Style="{StaticResource CancelButtonStyle}"
+                                Command="{Binding CancelScreenAdsCapitalAddCommand}" Margin="5,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

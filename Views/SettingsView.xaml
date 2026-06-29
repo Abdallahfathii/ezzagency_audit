@@ -1,0 +1,90 @@
+<UserControl x:Class="EzzAgencyPOS.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="15">
+            <TextBlock Text="الإعدادات" Style="{StaticResource PageHeaderStyle}"/>
+        </Border>
+
+        <!-- Tabs -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="0" Margin="0,10,0,10">
+            <TabControl SelectedIndex="{Binding SelectedTab}" Background="Transparent" BorderThickness="0">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="HeaderTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="14" Padding="15,8"/>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TabControl.Resources>
+                <TabItem Header="بيانات الوكالة">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+                        <StackPanel Width="500" HorizontalAlignment="Right">
+                            <TextBlock Text="اسم الوكالة:"/>
+                            <TextBox Text="{Binding AgencyName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="العنوان:"/>
+                            <TextBox Text="{Binding AgencyAddress, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="رقم الهاتف:"/>
+                            <TextBox Text="{Binding AgencyPhone, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,15"/>
+                            <Button Content="حفظ" Style="{StaticResource PrimaryButton}" Command="{Binding SaveAgencyInfoCommand}" Width="150"/>
+                            <Separator Margin="0,15"/>
+                            <TextBlock Text="شعار الوكالة:" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,10"/>
+                            <Border Width="120" Height="120" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center" Background="{StaticResource SurfaceBrush}">
+                                <Image Source="{Binding AgencyLogoPath}" Stretch="Uniform" Width="100" Height="100"/>
+                            </Border>
+                            <Button Content="رفع شعار" Style="{StaticResource PrimaryButton}" Command="{Binding UploadLogoCommand}" Width="150" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                            <TextBlock Text="يُفضل استخدام صورة مربعة (PNG أو JPG)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="النسخ الاحتياطي">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="15">
+                        <StackPanel Width="400" HorizontalAlignment="Right">
+                            <TextBlock Text="إدارة البيانات" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,15"/>
+                            <TextBlock Text="إنشاء نسخة احتياطية كاملة لقاعدة البيانات أو استعادتها." Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,20"/>
+
+                            <Button Content="📤 إنشاء نسخة احتياطية" 
+                                    Style="{StaticResource BackupButton}" 
+                                    Width="280" Height="44" FontSize="14"
+                                    Command="{Binding CreateBackupCommand}" 
+                                    Margin="0,0,0,10"/>
+                            <Button Content="📥 استعادة البيانات" 
+                                    Style="{StaticResource RestoreButton}" 
+                                    Width="280" Height="44" FontSize="14"
+                                    Command="{Binding RestoreBackupCommand}"/>
+
+                            <Separator Margin="0,25,0,20"/>
+
+                            <TextBlock Text="⚠️ إعادة ضبط النظام" Style="{StaticResource SectionHeaderStyle}" Foreground="#D32F2F" Margin="0,0,0,10"/>
+                            <TextBlock Text="سيتم حذف جميع الفواتير والعملاء والمنتجات والمصروفات وحركة الخزينة. لا يمكن التراجع عن هذا الإجراء." 
+                                       Foreground="#BF360C" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,15"/>
+                            <Button Content="🔄 إعادة ضبط النظام" 
+                                    Style="{StaticResource DangerButton}"
+                                    Width="250"
+                                    Command="{Binding ResetSystemCommand}"
+                                    Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Border>
+
+        <!-- Status Message -->
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Foreground="{StaticResource SuccessBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,15"/>
+    </Grid>
+</UserControl>

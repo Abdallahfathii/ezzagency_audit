@@ -1,0 +1,98 @@
+<UserControl x:Class="EzzAgencyPOS.Views.ClientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:ClientsViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="العملاء" Style="{StaticResource PageHeaderStyle}" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="10,0"/>
+                <Button Grid.Column="3" Content="Excel" Style="{StaticResource PrimaryButton}" Command="{Binding ExportClientsToExcelCommand}" Margin="0,0,5,0" Background="#217346"/>
+                <Button Grid.Column="4" Content="+ إضافة عميل" Style="{StaticResource PrimaryButton}" Command="{Binding OpenAddDialogCommand}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="5" Padding="0">
+            <DataGrid ItemsSource="{Binding Clients}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="اسم الشركة" Binding="{Binding CompanyName}" Width="Auto"/>
+                    <DataGridTextColumn Header="رقم الهاتف" Binding="{Binding Phone}" Width="Auto"/>
+                    <DataGridTextColumn Header="البريد الإلكتروني" Binding="{Binding Email}" Width="Auto"/>
+                    <DataGridTextColumn Header="إجمالي المستحق" Binding="{Binding TotalDue, StringFormat=N2}" Width="Auto"/>
+                    <DataGridTextColumn Header="إجمالي المدفوع" Binding="{Binding TotalPaid, StringFormat=N2}" Width="Auto"/>
+                    <DataGridTextColumn Header="المتبقي" Binding="{Binding Remaining, StringFormat=N2}" Width="Auto"/>
+                    <DataGridTemplateColumn Header="الإجراءات" Width="260">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="واتساب" Style="{StaticResource SuccessButton}" Padding="8,2" FontSize="11" Margin="0,0,2,0"
+                                            Command="{Binding DataContext.SendWhatsAppToClientCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="💰 تحصيل" Style="{StaticResource SuccessButton}" Padding="8,2" FontSize="11" Margin="2,0"
+                                            Command="{Binding DataContext.CollectPaymentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Style="{StaticResource EditButtonStyle}" Padding="6,2" Margin="2,0"
+                                            Command="{Binding DataContext.OpenEditDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
+                                                  Fill="#FF9800" Width="12" Height="12" Margin="0,0,3,0"/>
+                                            <TextBlock Text="تعديل" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Content="🗑️" Style="{StaticResource DangerButton}" Padding="8,2" FontSize="11" Margin="2,0,0,0"
+                                            Command="{Binding DataContext.DeleteClientCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding DataContext.IsAdmin, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Edit Dialog -->
+        <Border Grid.RowSpan="2" Background="#88000000" Visibility="{Binding IsEditDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="450" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="بيانات العميل" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,15"/>
+                    <TextBlock Text="الاسم:"/>
+                    <TextBox Text="{Binding EditClient.Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="الشركة:"/>
+                    <TextBox Text="{Binding EditClient.CompanyName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="الهاتف:"/>
+                    <TextBox Text="{Binding EditClient.Phone, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="البريد الإلكتروني:"/>
+                    <TextBox Text="{Binding EditClient.Email, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="العنوان:"/>
+                    <TextBox Text="{Binding EditClient.Address, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="ملاحظات:"/>
+                    <TextBox Text="{Binding EditClient.Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="60" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,15"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="حفظ" Style="{StaticResource PrimaryButton}" Command="{Binding SaveClientCommand}"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Command="{Binding CancelEditCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

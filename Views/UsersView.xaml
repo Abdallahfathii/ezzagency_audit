@@ -1,0 +1,82 @@
+<UserControl x:Class="EzzAgencyPOS.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:UsersViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="المستخدمين" Style="{StaticResource PageHeaderStyle}" VerticalAlignment="Center"/>
+                <Button Grid.Column="2" Content="+ إضافة مستخدم" Style="{StaticResource PrimaryButton}" Command="{Binding OpenAddDialogCommand}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="5" Padding="0">
+            <DataGrid ItemsSource="{Binding Users}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="اسم المستخدم" Binding="{Binding Username}" Width="*"/>
+                    <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding FullName}" Width="*"/>
+                    <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="Auto"/>
+                    <DataGridTextColumn Header="الدور" Binding="{Binding Role}" Width="Auto"/>
+                    <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive}" Width="Auto"/>
+                    <DataGridTextColumn Header="تاريخ التسجيل" Binding="{Binding CreatedAt, StringFormat=yyyy/MM/dd}" Width="Auto"/>
+                    <DataGridTemplateColumn Header="إجراءات" Width="180">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="تعديل" Style="{StaticResource SecondaryButton}" Padding="8,2" FontSize="11"
+                                            Command="{Binding DataContext.OpenEditDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="تعطيل/تفعيل" Style="{StaticResource DangerButton}" Padding="8,2" FontSize="11" Margin="3,0"
+                                            Command="{Binding DataContext.ToggleActiveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Edit Dialog -->
+        <Border Grid.RowSpan="2" Background="#88000000" Visibility="{Binding IsEditDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="بيانات المستخدم" Style="{StaticResource SectionHeaderStyle}" Margin="0,0,0,15"/>
+                    <TextBlock Text="اسم المستخدم:"/>
+                    <TextBox Text="{Binding EditUser.Username, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="الاسم الكامل:"/>
+                    <TextBox Text="{Binding EditUser.FullName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="الهاتف:"/>
+                    <TextBox Text="{Binding EditUser.Phone, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="الدور:"/>
+                    <ComboBox SelectedValue="{Binding EditUser.Role}" SelectedValuePath="Content" Style="{StaticResource ComboBoxStyle}" Margin="0,0,0,10">
+                        <ComboBoxItem Content="admin"/>
+                        <ComboBoxItem Content="employee" IsSelected="True"/>
+                    </ComboBox>
+                    <CheckBox IsChecked="{Binding EditUser.IsActive}" Content="نشط" Margin="0,0,0,10"/>
+                    <TextBlock Text="كلمة المرور الجديدة (اترك فارغاً إذا لم ترد التغيير):"/>
+                    <PasswordBox x:Name="NewPasswordBox" Style="{StaticResource PasswordBoxStyle}" Margin="0,0,0,15"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="حفظ" Style="{StaticResource PrimaryButton}" Command="{Binding SaveUserCommand}"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Command="{Binding CancelEditCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,323 @@
+<UserControl x:Class="EzzAgencyPOS.Views.PurchaseOrdersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:PurchaseOrdersViewModel}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="5" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="المشتريات" Style="{StaticResource PageHeaderStyle}" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="10,0"/>
+                <ComboBox Grid.Column="2" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" Style="{StaticResource ComboBoxStyle}" Margin="0,0,10,0"/>
+                <Button Grid.Column="4" Content="Excel" Style="{StaticResource PrimaryButton}" Command="{Binding ExportOrdersToExcelCommand}" Margin="0,0,5,0" Background="#217346"/>
+                <Button Grid.Column="5" Content="+ أمر شراء جديد" Style="{StaticResource PrimaryButton}" Command="{Binding OpenCreateDialogCommand}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="5" Padding="0">
+            <DataGrid ItemsSource="{Binding Orders}" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+
+                    <!-- Invoice Number -->
+                    <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding OrderNumber}" Width="120"/>
+
+                    <!-- Supplier -->
+                    <DataGridTextColumn Header="المورد" Binding="{Binding Supplier.Name}" Width="*"/>
+
+                    <!-- Products -->
+                    <DataGridTextColumn Header="المنتجات" Binding="{Binding ProductsSummary}" Width="2*"/>
+
+                    <!-- Total -->
+                    <DataGridTextColumn Header="الإجمالي" Binding="{Binding Total, StringFormat=N2}" Width="100"/>
+
+                    <!-- Amount Paid -->
+                    <DataGridTextColumn Header="المبلغ المدفوع" Binding="{Binding PaidAmount, StringFormat=N2}" Width="120"/>
+
+                    <!-- Status Badge -->
+                    <DataGridTemplateColumn Header="الحالة" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="3" Padding="8,3" HorizontalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#4CAF50"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="pending">
+                                                    <Setter Property="Background" Value="#FF9800"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="cancelled">
+                                                    <Setter Property="Background" Value="#9E9E9E"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding StatusText}" Foreground="White" FontWeight="Bold" FontSize="11"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Date -->
+                    <DataGridTextColumn Header="التاريخ" Binding="{Binding CreatedAt, StringFormat=yyyy/MM/dd}" Width="100"/>
+
+                    <!-- Actions -->
+                    <DataGridTemplateColumn Header="إجراءات" Width="260">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button Content="واتساب" Style="{StaticResource SuccessButton}" Padding="8,2" FontSize="11" Margin="0,0,2,0"
+                                            Command="{Binding DataContext.SendWhatsAppForOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Style="{StaticResource EditButtonStyle}" Padding="6,2" Margin="2,0"
+                                            Command="{Binding DataContext.EditPurchaseOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
+                                                  Fill="#FF9800" Width="12" Height="12" Margin="0,0,3,0"/>
+                                            <TextBlock Text="تعديل" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Content="تسوية" Style="{StaticResource SuccessButton}" Padding="8,2" FontSize="11" Margin="2,0"
+                                            Command="{Binding DataContext.SettlePaymentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                    <Button Content="حذف" Style="{StaticResource DangerButton}" Padding="8,2" FontSize="11" Margin="2,0,0,0"
+                                            Command="{Binding DataContext.DeletePurchaseOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding DataContext.IsAdmin, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Create / Edit Dialog -->
+        <Border Grid.RowSpan="2" Background="#88000000" Visibility="{Binding IsCreateDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ScrollViewer>
+                <Border Style="{StaticResource CardBorder}" Width="630" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="25" Margin="40">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,15">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource SectionHeaderStyle}">
+                                    <Setter Property="Text" Value="أمر شراء جديد"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                            <Setter Property="Text" Value="تعديل أمر الشراء"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="المورد:" VerticalAlignment="Center"/>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name" Style="{StaticResource ComboBoxStyle}" Margin="0,0,0,10"/>
+                        </Grid>
+                        <!-- Add Item Section -->
+                        <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,10,0,10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Product Selection -->
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="اختر المنتج:" Margin="0,0,0,5" FontWeight="Bold" Foreground="Black"/>
+                                    <ComboBox ItemsSource="{Binding OrderProducts}"
+                                              SelectedItem="{Binding SelectedProduct}"
+                                              DisplayMemberPath="Name"
+                                              Height="40" FontSize="14" Padding="10,8"
+                                              Style="{StaticResource ComboBoxStyle}"/>
+                                </StackPanel>
+                                <!-- Quantity / Square Meters (Dynamic Label) -->
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,0">
+                                    <TextBlock Text="{Binding QuantityLabel}" Margin="0,0,0,5" FontWeight="Bold" Foreground="Black"/>
+                                    <TextBox Text="{Binding ItemQuantity, UpdateSourceTrigger=LostFocus}"
+                                             Height="40" FontSize="14" Padding="10,8"
+                                             Foreground="Black" Background="White"
+                                             BorderBrush="#CCCCCC" BorderThickness="1"
+                                             CaretBrush="Black"
+                                             Style="{x:Null}"/>
+                                </StackPanel>
+                                <!-- Cost Price -->
+                                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,10,0">
+                                    <TextBlock Text="سعر التكلفة:" Margin="0,0,0,5" FontWeight="Bold" Foreground="Black"/>
+                                    <TextBox Text="{Binding ItemCostPrice, UpdateSourceTrigger=LostFocus}"
+                                             Height="40" FontSize="14" Padding="10,8"
+                                             Foreground="Black" Background="White"
+                                             BorderBrush="#CCCCCC" BorderThickness="1"
+                                             CaretBrush="Black"
+                                             Style="{x:Null}"/>
+                                </StackPanel>
+                                <!-- Add Button -->
+                                <Button Grid.Row="0" Grid.Column="3" Content="إضافة"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding AddItemCommand}"
+                                        Width="90" Margin="0,20,0,0"/>
+                                <!-- Total Preview -->
+                                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
+                                        Background="#F5F5F5" CornerRadius="5" Padding="15"
+                                        Margin="0,15,0,0"
+                                        Visibility="{Binding ShowItemTotal, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="إجمالي الصنف: " FontWeight="Bold" FontSize="15" Foreground="Black"/>
+                                        <TextBlock Text="{Binding ItemTotal, StringFormat=N2}"
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   FontWeight="Bold" FontSize="16"
+                                                   Margin="10,0,0,0"/>
+                                        <TextBlock Text=" (الكمية × سعر التكلفة)" FontSize="12" Foreground="Gray"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Items DataGrid -->
+                        <DataGrid ItemsSource="{Binding OrderItems}" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  MinHeight="150" MaxHeight="250" Margin="0,10,0,10"
+                                  Background="White" RowBackground="White" AlternatingRowBackground="#F9F9F9">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="المنتج" Binding="{Binding ProductName}" Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="Black"/>
+                                            <Setter Property="Padding" Value="8"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="الكمية" Binding="{Binding QuantityDisplay}" Width="120">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="Black"/>
+                                            <Setter Property="Padding" Value="8"/>
+                                            <Setter Property="TextAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="سعر التكلفة" Binding="{Binding UnitCost, StringFormat=N2}" Width="110">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="Black"/>
+                                            <Setter Property="Padding" Value="8"/>
+                                            <Setter Property="TextAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding Total, StringFormat=N2}" Width="110">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Padding" Value="8"/>
+                                            <Setter Property="TextAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Header="حذف" Width="60">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.RemoveOrderItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    Content="✖" Style="{StaticResource DangerButton}"
+                                                    Width="30" Height="30"
+                                                    CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- Payment & Settlement Footer -->
+                        <Border BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,10,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Grand Total -->
+                                <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                    <TextBlock Text="الإجمالي الكلي" FontSize="13" Foreground="Gray" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding OrderTotal, StringFormat=N2}"
+                                               FontSize="22" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"
+                                               HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <!-- Amount Paid -->
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="المبلغ المدفوع" FontSize="13" Foreground="Gray" HorizontalAlignment="Center"/>
+                                    <TextBox Text="{Binding AmountPaid, UpdateSourceTrigger=LostFocus}"
+                                             Width="150" Height="40" FontSize="18" FontWeight="Bold"
+                                             HorizontalAlignment="Center" Margin="0,5,0,0"
+                                             Foreground="#28A745" Background="White"
+                                             BorderBrush="#CCCCCC" BorderThickness="1"
+                                             CaretBrush="Black"
+                                             Style="{x:Null}"/>
+                                </StackPanel>
+                                <!-- Remaining Amount -->
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="المبلغ المتبقي" FontSize="13" Foreground="Gray" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding RemainingAmount, StringFormat=N2}"
+                                               FontSize="22" FontWeight="Bold"
+                                               HorizontalAlignment="Center" Margin="0,5,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Foreground" Value="#E53935"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RemainingAmount}" Value="0">
+                                                        <Setter Property="Foreground" Value="#28A745"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Notes -->
+                        <TextBlock Text="ملاحظات:" Margin="0,5,0,5" Foreground="Black"/>
+                        <TextBox Text="{Binding OrderNotes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="40"
+                                 Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+
+                        <!-- Save / Cancel -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Button Content="حفظ المشتريات" Style="{StaticResource PrimaryButton}" Command="{Binding SaveOrderCommand}" Height="45" FontSize="15"/>
+                            <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Command="{Binding CancelCreateCommand}" Height="45"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

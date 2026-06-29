@@ -1,0 +1,24 @@
+<Window x:Class="EzzAgencyPOS.Views.PhoneNumberDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="رقم الهاتف"
+        Height="250" Width="380"
+        WindowStartupLocation="CenterOwner"
+        FlowDirection="RightToLeft"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <Grid Margin="25">
+        <StackPanel>
+            <TextBlock Text="رقم الهاتف (واتساب)" FontSize="18" FontWeight="Bold" Margin="0,0,0,6"/>
+            <TextBlock Text="لم يتم حفظ رقم هاتف لهذا العميل، يرجى إدخال رقم الهاتف للإرسال عبر واتساب:" TextWrapping="Wrap" Margin="0,0,0,15" Foreground="{StaticResource TextSecondaryBrush}"/>
+
+            <TextBlock Text="رقم الهاتف:" Margin="0,0,0,4"/>
+            <TextBox x:Name="PhoneBox" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,20"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button Content="إرسال" Style="{StaticResource PrimaryButton}" Click="Send_Click" Padding="15,8"/>
+                <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Click="Cancel_Click" Padding="15,8"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,628 @@
+<UserControl x:Class="EzzAgencyPOS.Views.POSView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:EzzAgencyPOS.ViewModels"
+             xmlns:helpers="clr-namespace:EzzAgencyPOS.Helpers"
+             mc:Ignorable="d"
+             FlowDirection="RightToLeft"
+             d:DataContext="{d:DesignInstance vm:POSViewModel}">
+    <Grid Margin="5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="380"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Right: Products -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="15">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Search -->
+                <TextBox Grid.Row="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                         Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"
+                         ToolTip="البحث عن منتج بالاسم أو الباركود"/>
+
+                <!-- Categories Filter -->
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="الكل" Style="{StaticResource VeloraButton}"
+                                Width="80" Height="30"
+                                Command="{Binding ShowAllProductsCommand}" Margin="0,0,5,0"/>
+                        <ItemsControl ItemsSource="{Binding Categories}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Name}" Style="{StaticResource FilterButton}"
+                                            Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Products Grid -->
+                <Grid Grid.Row="2">
+                    <Image Source="{Binding LogoPath}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.05" IsHitTestVisible="False"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Products}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Width="140" Margin="5" Padding="0"
+                                        Style="{StaticResource ProductCardButton}"
+                                        Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <Image Source="{Binding ImagePath}" Stretch="Uniform" Width="120" Height="80" Margin="5"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="Bold" Margin="5,5,5,0" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Left Panel - Invoice Details -->
+        <Border Grid.Column="1" 
+                Background="#F5F5F5" 
+                Padding="25"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1,0,0,0">
+            <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Row: Invoice Title + Customer Menu + Add Customer Button -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="140"/>
+                <ColumnDefinition Width="15"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Invoice Title -->
+            <TextBlock Grid.Column="0"
+                       Text="الفاتورة" 
+                       FontSize="36" 
+                       FontWeight="Bold"
+                       Foreground="#E1662A"
+                       VerticalAlignment="Center"
+                       Margin="0,0,20,0"/>
+
+            <!-- Current Customer ComboBox (Reduced Width: 140px) -->
+            <Border Grid.Column="1"
+                    Background="White"
+                    BorderThickness="0"
+                    CornerRadius="8"
+                    Height="42">
+                <Border.Effect>
+                    <DropShadowEffect Color="#E0E0E0" 
+                                    Opacity="0.5" 
+                                    BlurRadius="8" 
+                                    ShadowDepth="2"/>
+                </Border.Effect>
+                <Grid>
+                    <!-- Placeholder -->
+                    <TextBlock Text="عميل" 
+                               FontSize="14" 
+                               FontWeight="SemiBold"
+                               Foreground="#999"
+                               VerticalAlignment="Center"
+                               Margin="12,0,0,0"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedClient}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    
+                    <!-- ComboBox -->
+                    <ComboBox ItemsSource="{Binding Clients}"
+                              SelectedItem="{Binding SelectedClient}"
+                              Height="42"
+                              FontSize="13"
+                              Padding="12,0,25,0"
+                              Background="Transparent"
+                              Foreground="Black"
+                              BorderThickness="0"
+                              VerticalContentAlignment="Center">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" 
+                                           Foreground="Black"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+                                <Setter Property="Padding" Value="10,8"/>
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="Black"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#FFF3E0"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#FFE0B2"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- Space (15px) -->
+
+            <!-- Add Customer Button -->
+            <Button Grid.Column="3" Content="+"
+                    Command="{Binding AddNewClientCommand}"
+                    Height="42" Width="42" Padding="0"
+                    Background="#E1662A" Foreground="White"
+                    BorderThickness="0"
+                    VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Cursor="Hand" FontSize="20" FontWeight="Bold"
+                    ToolTip="إضافة عميل جديد">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="21">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#D15524"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+
+                <!-- Invoice Items List -->
+                <Border Grid.Row="1" 
+                        Background="White"
+                        BorderBrush="#E0E0E0"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Margin="0,0,0,10">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding InvoiceItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#E0E0E0" 
+                                            BorderThickness="0,0,0,1" 
+                                            Padding="12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding ProductName}" 
+                                                           FontWeight="Bold" 
+                                                           Foreground="Black"
+                                                           FontSize="14"/>
+                                                <TextBlock Foreground="#666" FontSize="12">
+                                                    <Run Text="{Binding Quantity, StringFormat=N2}"/>
+                                                    <Run Text="×"/>
+                                                    <Run Text="{Binding UnitPrice, StringFormat=N2}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            
+                                            <TextBlock Grid.Column="1" 
+                                                       Text="{Binding TotalPrice, StringFormat=N2}" 
+                                                       FontWeight="Bold"
+                                                       Foreground="#E1662A"
+                                                       FontSize="16"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Totals Section -->
+                <Border Grid.Row="2" 
+                        Background="White"
+                        BorderBrush="#E0E0E0"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="20">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="الإجمالي:" 
+                                       FontSize="16" 
+                                       Foreground="Black"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SubTotal, StringFormat=N2}" 
+                                       FontSize="16" 
+                                       FontWeight="Bold"
+                                       Foreground="Black"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="نوع الخدمة:" 
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="#E1662A"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                            <ComboBox SelectedItem="{Binding SelectedService}"
+                                      ItemsSource="{Binding ServiceOptions}"
+                                      FontSize="13"
+                                      Height="36"
+                                      Width="120"
+                                      HorizontalAlignment="Left"
+                                      VerticalContentAlignment="Center"
+                                      Background="White"
+                                      Foreground="Black"
+                                      BorderBrush="#E1662A"
+                                      BorderThickness="1"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="سعر الخدمة:" 
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#E1662A"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                             <TextBox Text="{Binding ServicePrice, UpdateSourceTrigger=LostFocus}"
+                                     Width="120"
+                                     Height="36"
+                                     Background="White"
+                                     Foreground="Black"
+                                     BorderBrush="#E1662A"
+                                     BorderThickness="1"
+                                     Padding="0"
+                                     FontSize="16"
+                                     FontWeight="Bold"
+                                     HorizontalAlignment="Left"
+                                     VerticalContentAlignment="Center"
+                                     HorizontalContentAlignment="Left"
+                                     helpers:TextBoxBehavior.SelectAllOnFocus="True"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="المدفوع:" 
+                                       FontSize="16" 
+                                       Foreground="#4CAF50"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                             <TextBox Text="{Binding PaidAmount, UpdateSourceTrigger=LostFocus}"
+                                     Width="150"
+                                     Height="40"
+                                     Background="White"
+                                     Foreground="Black"
+                                     FontSize="16"
+                                     FontWeight="Bold"
+                                     Padding="0"
+                                     HorizontalAlignment="Left"
+                                     VerticalContentAlignment="Center"
+                                     HorizontalContentAlignment="Left"
+                                     BorderBrush="#4CAF50"
+                                     helpers:TextBoxBehavior.SelectAllOnFocus="True"
+                                     BorderThickness="2"/>
+                        </Grid>
+                        
+                        <Grid Margin="0,0,0,6"
+                              Visibility="{Binding HasRemaining, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="المتبقي:" 
+                                       FontSize="16" 
+                                       Foreground="#F44336"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding RemainingAmount, StringFormat=N2}" 
+                                       FontSize="18" 
+                                       FontWeight="Bold"
+                                       Foreground="#F44336"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Border Height="2" 
+                                Background="#E0E0E0" 
+                                Margin="0,4,0,8"/>
+                        
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="الإجمالي النهائي:" 
+                                       FontSize="20" 
+                                       FontWeight="Bold"
+                                       Foreground="Black"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding FinalTotal, StringFormat=N2}" 
+                                       FontSize="24" 
+                                       FontWeight="Bold"
+                                       Foreground="#FF7A1A"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- Action Buttons -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="مصروفات"
+                                    Style="{StaticResource OutlinedButton}"
+                                    Command="{Binding AddExpenseCommand}"
+                                    Height="55" Margin="0,0,5,0"/>
+
+                            <Button Grid.Column="1"
+                                    Content="مسح الفاتورة" 
+                                    Style="{StaticResource CancelButtonStyle}"
+                                    Command="{Binding ClearInvoiceCommand}"
+                                    Height="55" Margin="5,0"/>
+
+                            <Button Grid.Column="2" Content="إتمام الفاتورة"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding CompleteInvoiceCommand}"
+                                    Height="55" Margin="5,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Customer Selection Popup -->
+        <Border Grid.ColumnSpan="2" Background="#88000000" Visibility="{Binding IsCustomerSelectionOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="350" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="اختيار عميل" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBox Grid.Row="1" Text="{Binding CustomerSearchText, UpdateSourceTrigger=PropertyChanged}" 
+                             Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"
+                             ToolTip="البحث عن عميل بالاسم أو رقم الهاتف"/>
+                    <ListBox Grid.Row="2" x:Name="CustomerList" ItemsSource="{Binding FilteredClients}" DisplayMemberPath="Name" Margin="0,0,0,10"
+                             Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"/>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="اختيار" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding DataContext.SelectExistingCustomerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding SelectedItem, ElementName=CustomerList}"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0"
+                                Command="{Binding CloseCustomerSelectionCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- Add Customer Dialog -->
+        <Border Grid.ColumnSpan="2" Background="#88000000" Visibility="{Binding IsAddCustomerOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="350" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="إضافة عميل جديد" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <TextBlock Text="الاسم:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding NewCustomerName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="رقم الهاتف:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding NewCustomerPhone, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,15"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="حفظ" Style="{StaticResource PrimaryButton}" Command="{Binding AddNewCustomerCommand}"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Command="{Binding CancelAddCustomerCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Expense Dialog -->
+        <Border Grid.ColumnSpan="2" Background="#88000000" Visibility="{Binding IsExpenseDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="إضافة مصروف جديد" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <TextBlock Text="اسم المصروف:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding ExpenseName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10"/>
+                    <TextBlock Text="وصف:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,10" AcceptsReturn="True" Height="60"/>
+                    <TextBlock Text="المبلغ (ج.م):" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}" Margin="0,0,0,15"
+                             PreviewTextInput="ExpenseAmountPreviewTextInput"
+                             DataObject.Pasting="ExpenseAmountPasting"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="حفظ" Style="{StaticResource PrimaryButton}" Command="{Binding SaveExpenseCommand}"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Margin="10,0,0,0" Command="{Binding CancelExpenseCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Product Input Popup -->
+        <Border Grid.ColumnSpan="2" Background="#88000000" Visibility="{Binding IsProductInputOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="{Binding ProductInputTitle}" FontSize="16" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center"/>
+
+                    <!-- Price -->
+                    <TextBlock Text="السعر:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding ProductInputPrice, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}" Margin="0,2,0,10"
+                                 PreviewTextInput="ProductPricePreviewTextInput"
+                                 DataObject.Pasting="ProductPricePasting"/>
+                        <TextBlock Grid.Column="1" Text="ج.م" FontSize="12" VerticalAlignment="Center" Margin="5,0,0,10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
+
+                    <!-- Quantity -->
+                    <TextBlock Text="الكمية:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBox Text="{Binding ProductInputQuantity, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}" Margin="0,2,0,10"
+                             PreviewTextInput="ProductQtyPreviewTextInput"
+                             DataObject.Pasting="ProductQtyPasting"/>
+
+                    <Separator Margin="0,0,0,10"/>
+
+                    <!-- Total Display -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="الإجمالي:" FontSize="14" FontWeight="Bold"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding ProductInputTotal, StringFormat=N2}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                            <TextBlock Text=" ج.م" FontSize="14" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Action Buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="إضافة للفاتورة" Style="{StaticResource PrimaryButton}" Command="{Binding AddProductToCartCommand}" Margin="0,0,10,0"/>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Command="{Binding CancelProductInputCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Curtain Input Popup -->
+        <Border Grid.ColumnSpan="2" Background="#88000000" Visibility="{Binding IsCurtainInputOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorder}" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="إضافة ستارة" FontSize="16" FontWeight="Bold" Margin="0,0,0,15" HorizontalAlignment="Center"/>
+
+                    <!-- Row 2: Width -->
+                    <TextBlock Text="العرض:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Grid Margin="0,2,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding CurtainWidth, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}"
+                                 PreviewTextInput="CurtainNumericPreviewTextInput"
+                                 DataObject.Pasting="CurtainNumericPasting"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                            <RadioButton Content="متر" IsChecked="{Binding CurtainWidthUnitIsMeter}" GroupName="CurtainWidthUnit" FontSize="12" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <RadioButton Content="سم" IsChecked="{Binding CurtainWidthUnitIsMeter, Converter={StaticResource InverseBoolConverter}}" GroupName="CurtainWidthUnit" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 3: Height -->
+                    <TextBlock Text="الطول:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Grid Margin="0,2,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding CurtainHeight, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}"
+                                 PreviewTextInput="CurtainNumericPreviewTextInput"
+                                 DataObject.Pasting="CurtainNumericPasting"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                            <RadioButton Content="متر" IsChecked="{Binding CurtainHeightUnitIsMeter}" GroupName="CurtainHeightUnit" FontSize="12" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <RadioButton Content="سم" IsChecked="{Binding CurtainHeightUnitIsMeter, Converter={StaticResource InverseBoolConverter}}" GroupName="CurtainHeightUnit" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 4: Cost Per Meter -->
+                    <TextBlock Text="تكلفة المتر:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding CurtainCostPerMeter, UpdateSourceTrigger=LostFocus}" Style="{StaticResource TextBoxStyle}" Margin="0,2,0,10"
+                                 PreviewTextInput="CurtainNumericPreviewTextInput"
+                                 DataObject.Pasting="CurtainNumericPasting"/>
+                        <TextBlock Grid.Column="1" Text="ج.م" FontSize="12" VerticalAlignment="Center" Margin="5,0,0,10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Grid>
+
+                    <Separator Margin="0,0,0,10"/>
+
+                    <!-- Row 5: Area Display -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="المساحة:" FontSize="14" FontWeight="Bold"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding CurtainArea, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#20432C"/>
+                            <TextBlock Text=" م²" FontSize="22" FontWeight="Bold" Foreground="#20432C"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 6: Total Display -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="الإجمالي:" FontSize="16" FontWeight="Bold"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding CurtainTotal, StringFormat=N2}" FontSize="22" FontWeight="Bold" Foreground="#20432C"/>
+                            <TextBlock Text=" ج.م" FontSize="22" FontWeight="Bold" Foreground="#20432C"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Row 7: Action Buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="إضافة للفاتورة" Command="{Binding AddCurtainToCartCommand}" Margin="0,0,10,0">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurtainTotal, Converter={StaticResource IsGreaterThanZeroConverter}}" Value="False">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                            <Setter Property="Opacity" Value="0.5"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Content="إلغاء" Style="{StaticResource CancelButtonStyle}" Command="{Binding CancelCurtainInputCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
